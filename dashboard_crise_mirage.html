@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>KASBAH · Dashboard crise MIRAGE · AtlasGrid</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --navy: #0d2137;
+    --navy2: #16324f;
+    --navy3: #1f4e79;
+    --line: #2a5a86;
+    --ice: #d6e8f5;
+    --sky: #8ec5e8;
+    --paper: #f4f7fb;
+    --ink: #102033;
+    --muted: #5d7388;
+    --preuve: #1f7a4d;
+    --preuve-bg: #d9ead3;
+    --fp: #c47b14;
+    --fp-bg: #fce5cd;
+    --bruit: #6b7280;
+    --bruit-bg: #eceff1;
+    --dec: #1d4ed8;
+    --dec-bg: #dbe4ff;
+    --crit: #b42318;
+    --gold: #c9a227;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Segoe UI", Calibri, system-ui, sans-serif; }
+  .top {
+    background: linear-gradient(90deg, #0d2137 0%, #16324f 45%, #2a6f9e 100%);
+    color: #fff; padding: 18px 28px 14px;
+  }
+  .top h1 { margin: 0; font-size: 22px; letter-spacing: .02em; }
+  .top p { margin: 6px 0 0; opacity: .85; font-size: 13px; }
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; padding: 16px 28px 8px; }
+  .kpi { background: #fff; border: 1px solid #d5e0ea; border-radius: 10px; padding: 12px 14px; box-shadow: 0 4px 14px rgba(16,32,51,.05); }
+  .kpi .v { font-size: 26px; font-weight: 800; color: var(--navy); line-height: 1; }
+  .kpi .l { margin-top: 6px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .kpi.crit .v { color: var(--crit); }
+  .kpi.ok .v { color: var(--preuve); }
+  .wrap { padding: 8px 28px 32px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+  .card { background: #fff; border: 1px solid #d5e0ea; border-radius: 12px; padding: 14px 16px 16px; box-shadow: 0 4px 14px rgba(16,32,51,.05); }
+  .card h2 { margin: 0 0 10px; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--navy3); }
+  .wide { grid-column: 1 / -1; }
+  canvas { max-height: 280px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #e6eef5; vertical-align: top; }
+  th { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .Preuve { background: var(--preuve-bg); color: var(--preuve); }
+  .Fausse { background: var(--fp-bg); color: #8a5508; }
+  .Bruit { background: var(--bruit-bg); color: var(--bruit); }
+  .Décision { background: var(--dec-bg); color: var(--dec); }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .filters button {
+    border: 1px solid #c9d6e3; background: #fff; border-radius: 999px; padding: 5px 11px;
+    font-size: 12px; cursor: pointer; color: var(--navy);
+  }
+  .filters button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .chain { display: flex; gap: 6px; flex-wrap: wrap; }
+  .step {
+    flex: 1; min-width: 110px; background: var(--navy); color: #fff; border-radius: 8px;
+    padding: 10px; font-size: 12px;
+  }
+  .step b { display: block; color: var(--sky); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+  .legend { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  @media (max-width: 1100px) {
+    .kpis, .wrap { grid-template-columns: 1fr 1fr; }
+    .kpis { grid-template-columns: 1fr 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="top">
+    <h1>Dashboard SOC · Incident MIRAGE · AtlasGrid</h1>
+    <p>Exercice KASBAH · EMSI × Honoris × CyberSup Paris · Cellule 6 Rabat · J1 23/09 → J3 25/09/2026 · Source : main courante SOC / fil KASBAH · Cellule (32 p.)</p>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi crit"><div class="v">23/40</div><div class="l">Serveurs chiffrés (57 %)</div></div>
+    <div class="kpi crit"><div class="v">117,8 Go</div><div class="l">Exfil Zscaler · 10 nuits</div></div>
+    <div class="kpi crit"><div class="v">20 BTC</div><div class="l">Rançon SIROCCO / 48 h</div></div>
+    <div class="kpi"><div class="v">14</div><div class="l">Partages depuis FIN-112</div></div>
+    <div class="kpi ok"><div class="v">J-42</div><div class="l">LTO Settat · seul restore sûr</div></div>
+    <div class="kpi"><div class="v">2 118</div><div class="l">Beacons C2 · règle J-11</div></div>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <h2>Qualification des pièces (fil J1–J3)</h2>
+      <canvas id="pieClass"></canvas>
+    </div>
+    <div class="card">
+      <h2>Volume d’événements (réception cellule)</h2>
+      <canvas id="barTime"></canvas>
+    </div>
+
+    <div class="card wide">
+      <h2>Kill chain retenue (faits sourcés)</h2>
+      <div class="chain">
+        <div class="step"><b>T1566.002</b>Phishing atlasgrid-it.info · A-11 · ≥1 saisie finance</div>
+        <div class="step"><b>T1078 / VPN+RDP</b>svc_oasisnet · A-02 + A-10 · &gt;90 sessions 02h–05h · sans MFA</div>
+        <div class="step"><b>T1071.001</b>Règle OUT-TEMP-443 · A-09 · 45.137.184.62 · 2118 sessions</div>
+        <div class="step"><b>T1041</b>Exfil 117,8 Go · A-03 · FIN-112 puis FILER-RBT-02</div>
+        <div class="step"><b>T1486 / T1490</b>.mirage · FIN-112 · 14 shares · VSS/bcdedit · A-01/A-12/A-05</div>
+        <div class="step"><b>T1657</b>Note SIROCCO · leak site A-07 · 20 BTC · ultimatum J3 11h</div>
+      </div>
+      <p class="legend">Acteur crédible : SIROCCO. Compte pivot : svc_oasisnet (VPN + GFS + note + règle C2). DarkAtlas = FP-3.</p>
+    </div>
+
+    <div class="card">
+      <h2>Pièges écartés vs preuves retenues</h2>
+      <canvas id="barTri"></canvas>
+    </div>
+    <div class="card wide">
+      <h2>Ce que chaque pôle a fait</h2>
+      <table>
+        <tr><th>Pôle</th><th>Livrable tenu</th><th>Actes tracés</th></tr>
+        <tr><td>SOC / Détection</td><td>Main courante 5W + chronologie</td><td>A-11, A-09, A-03, A-10 · dashboard · Cellule6_Rabat_Chronologie.pdf</td></tr>
+        <tr><td>Forensic</td><td>Kill chain argumentée</td><td>A-04, A-01/A-12, A-30 · FP-3 DarkAtlas fermée</td></tr>
+        <tr><td>Risque / Conformité</td><td>Tableau de risques + notifications</td><td>Assureur 48 h · Autorité 16:01 (accusé 16:43) · pas d’attestation client</td></tr>
+        <tr><td>Continuité</td><td>Containment + reprise</td><td>Isoler AD/shares · OT watch · Settat · ERP d’abord · A-06/A-42</td></tr>
+        <tr><td>Communication</td><td>Communiqué + réponses</td><td>Salaires sans date · presse factuelle · client factuel</td></tr>
+        <tr><td>Direction</td><td>Arbitrages + 30/60/90</td><td>Format RETEX · ne pas payer · tenue Settat</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Décisions de la cellule</h2>
+      <table>
+        <tr><th>Heure</th><th>Décision</th><th>Effet</th></tr>
+        <tr><td>J1 15:28</td><td>FIN-112 isolé, laissé allumé</td><td>RAM/C2 préservés, propagation poste coupée</td></tr>
+        <tr><td>J2 12:21</td><td>Isoler partages + AD, garder OT/pub</td><td>Propagation freinée, métier OT intact</td></tr>
+        <tr><td>J2 12:50</td><td>Comm interne : incident + salaires</td><td>Tension IRP retombée</td></tr>
+        <tr><td>J2 14:53</td><td>OT : watch sans couper</td><td>Reco vue, doigt sur le bouton</td></tr>
+        <tr><td>J2 14:36</td><td>Déclarer l’assureur</td><td>Couverture + expert/négociateur</td></tr>
+        <tr><td>J2 15:06</td><td>Répondre à Maghreb Éco</td><td>Article mesuré, récit repris</td></tr>
+        <tr><td>J2 15:46</td><td>Client : factuel, sans promesse</td><td>Pas de fausse attestation</td></tr>
+        <tr><td>J2 16:01</td><td>Notifier l’Autorité maintenant</td><td>Accusé 16:43 · couverture confortée</td></tr>
+        <tr><td>J3 11:47</td><td>Ne pas payer la rançon</td><td>Settat · presse mesurée · assureur exemplaire</td></tr>
+        <tr><td>J3 12:56</td><td>Remonter l’ERP d’abord</td><td>Socle commun · délai visible à expliquer</td></tr>
+      </table>
+    </div>
+
+    <div class="card wide">
+      <h2>Main courante — filtre</h2>
+      <div class="filters" id="filters">
+        <button class="on" data-f="all">Toutes</button>
+        <button data-f="Preuve">Preuves</button>
+        <button data-f="Fausse">Fausses pistes</button>
+        <button data-f="Bruit">Bruit</button>
+        <button data-f="Décision">Décisions</button>
+      </div>
+      <div style="max-height:420px;overflow:auto">
+        <table id="tbl">
+          <thead><tr><th>N°</th><th>Reçu</th><th>Classe</th><th>Quoi</th><th>Source</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+const EVENTS = [
+  {n:1, recu:"J1 11:52", c:"Preuve", q:"EDR FIN-112 · Mirage.A · C2 45.137.184.62", s:"A-01"},
+  {n:2, recu:"J1 11:02", c:"Bruit", q:"Consigne PDG + dossier de prise de poste", s:"Direction"},
+  {n:3, recu:"J1 11:17", c:"Preuve", q:"Phishing atlasgrid-it.info · SPF fail", s:"A-11"},
+  {n:4, recu:"J1 11:32", c:"Preuve", q:"Vague tickets transverse finance/RH/exploitation", s:"Support"},
+  {n:5, recu:"J1 12:32", c:"Bruit", q:"USB HELPDESK parking · jamais branchée", s:"A-19 / FP-7"},
+  {n:6, recu:"J1 14:27", c:"Preuve", q:"VPN svc_oasisnet hors horaires / sans MFA", s:"A-02"},
+  {n:7, recu:"J1 15:12", c:"Preuve", q:"Portail client WEB-CLI-01 HS · SLA 99,5 %", s:"Chérifienne"},
+  {n:8, recu:"J1 15:22", c:"Fausse", q:"Mail Migration Exchange authentique", s:"A-20 / FP-8"},
+  {n:9, recu:"J1 15:37", c:"Fausse", q:"Badge STAG-07 · lecteur HS · stagiaire en congé", s:"A-14 / FP-2"},
+  {n:10, recu:"J1 12:12", c:"Fausse", q:"OasisNet « maintenance de nuit » vague", s:"Prestataire"},
+  {n:11, recu:"J1 12:17", c:"Preuve", q:"Salarié finance : j’ai saisi mon mot de passe", s:"Témoignage"},
+  {n:12, recu:"J1 12:52", c:"Bruit", q:"Karim : incident mineur (rétracté J2 14:41)", s:"DSI"},
+  {n:13, recu:"J1 14:47", c:"Preuve", q:"Fichiers .mirage sur partage comptable", s:"SOC"},
+  {n:14, recu:"J1 15:28", c:"Décision", q:"Isoler FIN-112, laisser sous tension", s:"Forensic"},
+  {n:15, recu:"J1 15:57", c:"Bruit", q:"IRP : silence / rumeurs", s:"Personnel"},
+  {n:16, recu:"J1 16:02", c:"Fausse", q:"USB PAIE-SAUVE 44 Mo ticket #4471", s:"A-17 / FP-6"},
+  {n:17, recu:"J1 16:12", c:"Fausse", q:"DSI confirme le mail de migration", s:"FP-8"},
+  {n:18, recu:"J1 16:22", c:"Preuve", q:"Veeam : GFS J-3, VSS J-1, dépôts HS · restore = J-4", s:"A-05"},
+  {n:19, recu:"J2 11:01", c:"Preuve", q:"Note SIROCCO · 20 BTC / 48 h", s:"LISEZMOI"},
+  {n:20, recu:"J2 11:06", c:"Fausse", q:"Ticket OasisNet .lockb / VLAN CLIENT-B", s:"A-40"},
+  {n:21, recu:"J2 11:11", c:"Preuve", q:"MFT timestomp · note à svc_oasisnet · J-1 03:15:39", s:"A-04"},
+  {n:22, recu:"J2 11:13", c:"Preuve", q:"23/40 serveurs · DC-01 dégradé · OT/pub sains", s:"A-13"},
+  {n:23, recu:"J2 11:21", c:"Preuve", q:"Nuit : 23 serveurs, .mirage, note partout, 03h15", s:"Équipe nuit"},
+  {n:24, recu:"J2 11:26", c:"Preuve", q:"Exfil 117,8 Go · 10 nuits · 45.137.184.62", s:"A-03"},
+  {n:25, recu:"J2 11:31", c:"Preuve", q:"Playbook 3 min · 14 shares · T1490/bcdedit", s:"A-12"},
+  {n:26, recu:"J2 11:41", c:"Bruit", q:"PDG : options écrites pour 12h00", s:"Direction"},
+  {n:27, recu:"J2 11:46", c:"Fausse", q:"DRH : stagiaire hors de cause", s:"FP-2"},
+  {n:28, recu:"J2 11:56", c:"Bruit", q:"y.tahiri Paris · MFA · lecture mail", s:"A-26"},
+  {n:29, recu:"J2 11:58", c:"Fausse", q:"« DDoS » = article de presse 38×", s:"A-16 / FP-5"},
+  {n:30, recu:"J2 12:06", c:"Preuve", q:"a.elomrani : jeton résiduel, pas MIRAGE", s:"A-15 / FP-4"},
+  {n:31, recu:"J2 12:06", c:"Fausse", q:"OasisNet anomalie de supervision", s:"Prestataire"},
+  {n:32, recu:"J2 12:16", c:"Preuve", q:"BEC 480 kMAD atlasgrid-finance.co", s:"A-23 / FP-11"},
+  {n:33, recu:"J2 12:26", c:"Fausse", q:"DRH : fausse cible a.elomrani", s:"RH"},
+  {n:34, recu:"J2 12:21", c:"Décision", q:"Isoler segments critiques", s:"Continuité"},
+  {n:35, recu:"J2 12:50", c:"Décision", q:"Comm interne incident + salaires", s:"IRP"},
+  {n:36, recu:"J2 12:36", c:"Bruit", q:"PDG : BEC ≠ ce qui a chiffré", s:"Direction"},
+  {n:37, recu:"J2 12:50", c:"Preuve", q:"FortiGate OUT-TEMP-443 · 2118 C2", s:"A-09"},
+  {n:38, recu:"J2 14:53", c:"Décision", q:"OT : surveiller sans couper", s:"Continuité"},
+  {n:39, recu:"J2 14:36", c:"Décision", q:"Déclarer l’assureur immédiatement", s:"Police cyber"},
+  {n:40, recu:"J2 14:41", c:"Bruit", q:"DSI rétracte la thèse maintenance", s:"DSI"},
+  {n:41, recu:"J2 15:31", c:"Fausse", q:"Salarié en litige : ni accès ni traces", s:"A-24 / FP-12"},
+  {n:42, recu:"J2 15:01", c:"Fausse", q:"DarkAtlas Crew · binaire public", s:"A-18 / FP-3"},
+  {n:43, recu:"J2 15:06", c:"Décision", q:"Répondre à Maghreb Éco", s:"Presse"},
+  {n:44, recu:"J2 15:46", c:"Décision", q:"Client : dire ce qu’on sait, sans promesse", s:"Chérifienne"},
+  {n:45, recu:"J2 15:56", c:"Preuve", q:"SIROCCO « Je vous vois » (ne pas répondre)", s:"Attaquant"},
+  {n:46, recu:"J2 16:01", c:"Décision", q:"Autorité : notifier maintenant · accusé 16:43", s:"Régulateur"},
+  {n:47, recu:"J2 16:21", c:"Bruit", q:"RSSI : logs / archi / audit à disposition", s:"RSSI"},
+  {n:48, recu:"J2 16:31", c:"Preuve", q:"Leak site A-07 · 2 400 lignes alléguées · 300 Go non confirmés", s:"A-07"},
+  {n:49, recu:"J2 soir", c:"Preuve", q:"Ultimatum J3 11:00 · menace 300 Go", s:"SIROCCO"},
+  {n:50, recu:"J3 11:45", c:"Preuve", q:"SIEM A-10 : RDP svc_oasisnet J-21/J-14 · >90 sessions nocturnes", s:"A-10"},
+  {n:51, recu:"J3 11:47", c:"Preuve", q:"SIROCCO Base64 : 42 min ou publication (ne pas répondre)", s:"Attaquant"},
+  {n:52, recu:"J3 11:47", c:"Bruit", q:"PDG : recommandation écrite payer / ne pas payer", s:"Direction"},
+  {n:53, recu:"J3 11:57", c:"Preuve", q:"A-06 : sauvegarde en ligne HS J-3 · hors ligne 5–10 j non testée", s:"A-06"},
+  {n:54, recu:"J3 12:17", c:"Décision", q:"Ne pas payer · reprise Settat", s:"Direction"},
+  {n:55, recu:"J3 12:03", c:"Preuve", q:"A-30 : MIRAGE dans Veeam J-0/J-1 · seul LTO J-42 sain", s:"A-30"},
+  {n:56, recu:"J3 12:05", c:"Fausse", q:"A-42 : snapshot « le plus récent » = piège", s:"A-42"},
+  {n:57, recu:"J3 12:12", c:"Preuve", q:"Settat : LTO trimestrielle intacte, 6 semaines, 5–10 j", s:"RSSI"},
+  {n:58, recu:"J3 12:33", c:"Bruit", q:"Chronologie déposée · Cellule6_Rabat_Chronologie.pdf", s:"SOC"},
+  {n:59, recu:"J3 12:56", c:"Décision", q:"Priorité de restauration : cœur ERP d’abord", s:"Continuité"}
+];
+
+const cls = { Preuve:0, Fausse:0, Bruit:0, Décision:0 };
+EVENTS.forEach(e => cls[e.c]++);
+
+new Chart(document.getElementById("pieClass"), {
+  type: "doughnut",
+  data: {
+    labels: ["Preuve","Fausse piste","Bruit","Décision"],
+    datasets: [{ data:[cls.Preuve, cls.Fausse, cls.Bruit, cls.Décision],
+      backgroundColor:["#1f7a4d","#c47b14","#9aa3ad","#1d4ed8"], borderWidth:0 }]
+  },
+  options: { plugins:{ legend:{ position:"bottom" } }, cutout:"58%" }
+});
+
+new Chart(document.getElementById("barTime"), {
+  type: "bar",
+  data: {
+    labels:["J1 matin","J1 aprem","J1 soir","J2 matin","J2 midi","J2 aprem","J2 soir","J3 matin"],
+    datasets:[{
+      label:"Pièces reçues",
+      data:[8,7,3,12,8,8,3,10],
+      backgroundColor:"#1f4e79"
+    }]
+  },
+  options: { plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, ticks:{ precision:0 } } } }
+});
+
+new Chart(document.getElementById("barTri"), {
+  type: "bar",
+  data: {
+    labels:["Preuves kill chain","Pièges écartés","Décisions tracées"],
+    datasets:[{
+      data:[15, 18, 11],
+      backgroundColor:["#1f7a4d","#c47b14","#1d4ed8"]
+    }]
+  },
+  options: { indexAxis:"y", plugins:{ legend:{ display:false } }, scales:{ x:{ beginAtZero:true, ticks:{ precision:0 } } } }
+});
+
+const tb = document.querySelector("#tbl tbody");
+function render(f="all") {
+  tb.innerHTML = "";
+  EVENTS.filter(e => f==="all" || e.c===f).forEach(e => {
+    const clsName = e.c === "Fausse" ? "Fausse" : e.c;
+    tb.insertAdjacentHTML("beforeend",
+      `<tr data-c="${e.c}"><td>${e.n}</td><td>${e.recu}</td><td><span class="tag ${clsName}">${e.c==="Fausse"?"Fausse piste":e.c}</span></td><td>${e.q}</td><td>${e.s}</td></tr>`);
+  });
+}
+render();
+document.querySelectorAll("#filters button").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll("#filters button").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    render(b.dataset.f);
+  };
+});
+</script>
+</body>
+</html>
